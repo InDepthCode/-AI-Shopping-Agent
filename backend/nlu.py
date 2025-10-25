@@ -51,12 +51,58 @@ def parse_command(text: str):
             category = cat
             break
     
-    # Extract query
+    # Extract price information
+    max_price = None
+    price_patterns = [
+        r'₹(\d+(?:,\d+)*)',  # ₹50,000 or ₹50000
+        r'rs\s*(\d+(?:,\d+)*)',  # rs 50000
+        r'rupees?\s*(\d+(?:,\d+)*)',  # rupees 50000
+        r'under\s*₹?(\d+(?:,\d+)*)',  # under ₹50000
+        r'below\s*₹?(\d+(?:,\d+)*)',  # below ₹50000
+        r'less\s*than\s*₹?(\d+(?:,\d+)*)',  # less than ₹50000
+    ]
+    
+    for pattern in price_patterns:
+        match = re.search(pattern, text)
+        if match:
+            try:
+                price_str = match.group(1).replace(',', '')
+                max_price = int(price_str)
+                break
+            except ValueError:
+                continue
+    
+    # Extract clean search query - remove common words and site names
     query = text
+    
+    # Remove common command words using word boundaries
+    command_words = ["search", "find", "look", "show", "get", "me", "for", "under", "on", "in", "below", "less", "than"]
+    for word in command_words:
+        query = re.sub(r'\b' + re.escape(word) + r'\b', '', query)
+    
+    # Remove site names from query using word boundaries
+    for site in sites:
+        query = re.sub(r'\b' + re.escape(site) + r'\b', '', query)
+    
+    # Remove price-related words but keep the category
+    price_words = ["₹", "rs", "rupees", "price", "budget", "cost"]
+    for word in price_words:
+        query = re.sub(r'\b' + re.escape(word) + r'\b', '', query)
+    
+    # Remove numbers that are prices (keep other numbers)
+    query = re.sub(r'\b\d+(?:,\d+)*\b', '', query)
+    
+    # Clean up extra spaces and get the main search term
+    query = " ".join(query.split()).strip()
+    
+    # If query is empty or too short, use category as search term
+    if len(query) < 3:
+        query = category
     
     return {
         "intent": intent,
         "sites": sites,
         "category": category,
-        "query": query
+        "query": query,
+        "max_price": max_price
     }

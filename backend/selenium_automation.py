@@ -72,16 +72,16 @@ class SeleniumBrowserAutomation:
                 await ws.send_json({"status": "navigation_timeout", "message": f"Navigation timeout for {url}"})
             raise
 
-    async def search_laptops_flipkart(self, max_price: int = 60000, ws: WebSocket = None):
-        """Search for laptops on Flipkart using Selenium"""
+    async def search_products_flipkart(self, query: str, category: str, max_price: int = 25000, ws: WebSocket = None):
+        """Search for products on Flipkart using Selenium"""
         try:
             # Navigate to Flipkart
             await self.navigate_to("https://www.flipkart.com", ws)
             
             if ws:
-                await ws.send_json({"status": "searching", "message": "Searching for laptops"})
+                await ws.send_json({"status": "searching", "message": f"Searching for {category}"})
             
-            # Search for laptops
+            # Search for products
             try:
                 # Try to find search box
                 search_selectors = [
@@ -105,16 +105,16 @@ class SeleniumBrowserAutomation:
                 
                 if search_box:
                     search_box.clear()
-                    search_box.send_keys("laptops")
+                    search_box.send_keys(query)
                     search_box.submit()
                 else:
                     # Fallback: navigate directly to search URL
-                    search_url = f"https://www.flipkart.com/search?q=laptops"
+                    search_url = f"https://www.flipkart.com/search?q={query}"
                     await self.navigate_to(search_url, ws)
                 
             except Exception as e:
                 print(f"Search failed, using direct URL: {e}")
-                search_url = f"https://www.flipkart.com/search?q=laptops"
+                search_url = f"https://www.flipkart.com/search?q={query}"
                 await self.navigate_to(search_url, ws)
             
             # Wait for search results
@@ -349,7 +349,8 @@ class SeleniumBrowserAutomation:
                         "discount_percentage": "N/A",
                         "rating": rating,
                         "reviews": "N/A",
-                        "link": link
+                        "link": link,
+                        "website": "Flipkart"
                     })
                     
                 except Exception as e:

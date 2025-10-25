@@ -1,6 +1,23 @@
 # Multi-Website AI Shopping Agent
 
-A full-stack AI-powered shopping agent that can search for products across multiple e-commerce websites using natural language commands.
+A modern AI-powered shopping assistant that searches across multiple e-commerce websites to find the best deals. Built with FastAPI backend and React frontend.
+
+## Features
+
+- **Multi-Website Support**: Search across Amazon, Flipkart, and other major e-commerce sites
+- **Natural Language Understanding**: Parse user commands to extract intent, websites, and product categories
+- **Intelligent Web Scraping**: Extract product data using Selenium and BeautifulSoup
+- **Real-time Communication**: WebSocket-based communication between frontend and backend
+- **Modern UI**: Clean, responsive React frontend with real-time updates
+- **AI Integration**: OpenAI API integration for intelligent responses (optional)
+- **Smart Price Filtering**: Intelligent price defaults based on product categories
+
+## Tech Stack
+
+- **Backend**: FastAPI, Python, Selenium, BeautifulSoup
+- **Frontend**: React, Vite, WebSocket
+- **AI**: OpenAI API (optional)
+- **Web Scraping**: Selenium WebDriver, requests, BeautifulSoup
 
 ## Project Structure
 
@@ -9,11 +26,10 @@ A full-stack AI-powered shopping agent that can search for products across multi
 ├── backend/
 │   ├── main.py                    # FastAPI application with WebSocket endpoint
 │   ├── agent.py                   # Agent logic with multi-website support
-│   ├── nlu.py                     # Natural Language Understanding (rule-based parser)
+│   ├── nlu.py                     # Natural Language Understanding parser
 │   ├── multi_website_scraper.py   # Multi-website scraping engine
 │   ├── selenium_automation.py     # Selenium browser automation
-│   ├── requirements.txt           # Python dependencies
-│   └── .env                       # Environment variables (contains OpenAI API key)
+│   └── requirements.txt           # Python dependencies
 └── frontend/
     ├── package.json               # Node.js dependencies
     ├── vite.config.ts             # Vite configuration with WebSocket proxy
@@ -24,153 +40,100 @@ A full-stack AI-powered shopping agent that can search for products across multi
         └── ws.js                  # WebSocket client utilities
 ```
 
-## Features
-
-- **Multi-Website Support**: Search across Amazon, Flipkart, Myntra, Snapdeal, Paytm Mall, Nykaa, and more
-- **Natural Language Understanding**: Parse user commands to extract intent, websites, and product categories
-- **Intelligent Web Scraping**: Extract product data from multiple websites simultaneously
-- **Real-time Communication**: WebSocket-based communication between frontend and backend
-- **Modern UI**: Clean, responsive React frontend with real-time updates and website indicators
-- **AI Integration**: OpenAI API integration for intelligent responses (optional)
-- **Category Detection**: Automatically detect product categories (laptops, phones, clothes, etc.)
-- **Modern Tech Stack**: FastAPI backend with React frontend
-
-## Setup Instructions
+## Installation
 
 ### Backend Setup
 
 1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
+```bash
+cd backend
+```
 
 2. Install Python dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+pip install -r requirements.txt
+```
 
-3. The `.env` file is already configured with an OpenAI API key.
+3. Set up environment variables (optional):
+```bash
+# Create .env file with your OpenAI API key
+echo "OPENAI_API_KEY=your_api_key_here" > .env
+```
+
+4. Run the backend server:
+```bash
+python -c "import uvicorn; uvicorn.run('main:app', host='0.0.0.0', port=8000, reload=True)"
+```
 
 ### Frontend Setup
 
-1. Open a new terminal and navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install Node.js dependencies:
-   ```bash
-   npm install
-   ```
-
-## Running the Application
-
-### Start the Backend
-
-From the `backend/` directory:
+1. Navigate to the frontend directory:
 ```bash
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+cd frontend
 ```
 
-The backend will start on `http://localhost:8000`
+2. Install Node.js dependencies:
+```bash
+npm install
+```
 
-### Start the Frontend
-
-From the `frontend/` directory:
+3. Run the frontend development server:
 ```bash
 npm run dev
 ```
 
-The frontend will start on `http://localhost:5173` (default Vite port)
+4. Open your browser and navigate to `http://localhost:5174` (or the port shown in terminal)
 
 ## Usage
 
-1. Open your browser and go to `http://localhost:5173`
-2. Type a command like: `Search laptops on Amazon and Flipkart under ₹50000`
-3. The application will:
-   - Parse the command using NLU to extract websites and categories
-   - Send progress updates via WebSocket
-   - Call OpenAI to generate automation steps (optional)
-   - Scrape products from multiple websites simultaneously
-   - Return combined results sorted by price
-
-## Example Commands
+### Example Commands
 
 Try these natural language commands:
 
 - **Multi-website search**: "Search laptops on Amazon and Flipkart under ₹50000"
-- **Single website**: "Find phones on Myntra"
-- **Category-specific**: "Show me fashion items on Amazon and Myntra"
-- **Price range**: "Search electronics under ₹30000 on Flipkart and Snapdeal"
-- **Beauty products**: "Find cosmetics on Nykaa"
-- **Grocery**: "Search groceries on BigBasket"
+- **Single website**: "Find phones on Flipkart"
+- **Category-specific**: "Show me electronics on Amazon"
+- **Price range**: "Search laptops under ₹30000 on Flipkart"
 
-## Supported Websites
+### Supported Websites
 
-- **Amazon** - Electronics, books, general products
-- **Flipkart** - Electronics, fashion, home goods
-- **Myntra** - Fashion, clothing, accessories
-- **Snapdeal** - Electronics, fashion, home goods
-- **Paytm Mall** - General products
-- **Nykaa** - Beauty, cosmetics, skincare
-- **BigBasket** - Groceries, food items
-- **Swiggy** - Food delivery
-- **Zomato** - Restaurant food
+- **Amazon**: Full scraping support
+- **Flipkart**: Full scraping support with Selenium
+- **Other sites**: Sample data (extensible)
 
 ## How It Works
 
-### Backend Flow:
-1. **WebSocket Connection**: Clients connect to `/ws` endpoint
-2. **Command Reception**: Receives text commands from clients
-3. **NLU Parsing**: Uses simple rules to identify intent (currently supports Flipkart product searches)
-4. **Agent Processing**: Simulates browser navigation and calls OpenAI for step generation
-5. **Response Streaming**: Sends real-time updates back to client via WebSocket
+1. **User Input**: User types a natural language command
+2. **NLU Processing**: The system parses the command to extract:
+   - Intent (search, find, etc.)
+   - Target websites (Amazon, Flipkart, etc.)
+   - Product category (laptops, phones, etc.)
+   - Price range (if specified)
+3. **Web Scraping**: The system scrapes the specified websites
+4. **Results Display**: Products are displayed in real-time with website indicators
 
-### Frontend Flow:
-1. **WebSocket Connection**: Connects to backend WebSocket endpoint
-2. **Message Display**: Shows incoming status messages and results
-3. **Command Input**: Allows users to send text commands
-4. **Real-time Updates**: Displays streaming progress from backend
+## Backend Flow
 
-## API Structure
+1. **WebSocket Connection**: Frontend connects to backend via WebSocket
+2. **Command Parsing**: NLU module parses user commands
+3. **Multi-Website Scraping**: Scraper searches across specified websites
+4. **Real-time Updates**: Progress updates sent via WebSocket
+5. **Results**: Final results sent to frontend
 
-### WebSocket Messages
+## Development
 
-**Incoming (from client):**
-```json
-{
-  "text": "Search laptops under ₹60000 on Flipkart"
-}
-```
+### Adding New Websites
 
-**Outgoing (to client):**
-```json
-{
-  "status": "received_command",
-  "message": {...command object...}
-}
-```
+To add support for a new website:
 
-Status types:
-- `received_command`: Command received and parsed
-- `navigating`: Simulating navigation to website
-- `using_openai`: Calling OpenAI for automation steps
-- `steps_from_model`: Steps generated by OpenAI
-- `completed`: Task completed with results
-- `unknown_intent`: Command not recognized
+1. Add the website to the `site_keywords` in `nlu.py`
+2. Implement a scraping method in `multi_website_scraper.py`
+3. Add the website to the supported sites list
 
-## Development Notes
+### Customizing Categories
 
-- The OpenAI API key is stored in `backend/.env`
-- Currently only supports "search" commands for "flipkart"
-- Results are mocked (Product A, B, C with sample prices)
-- No real browser automation implemented yet
-- WebSocket proxy configured in Vite for development
+Edit the `category_keywords` dictionary in `nlu.py` to add new product categories.
 
-## Future Enhancements
+## License
 
-- Real browser automation integration (Selenium, Playwright)
-- Extended NLU capabilities for more websites
-- User authentication
-- Conversation history persistence
-- Error handling improvements
+This project is for educational purposes. Please respect website terms of service when scraping.
