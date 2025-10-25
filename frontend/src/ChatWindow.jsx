@@ -42,16 +42,33 @@ export default function ChatWindow({ messages, isProcessing }) {
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{
-                      fontSize: '0.75rem',
-                      fontWeight: '600',
-                      color: 'var(--primary)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      marginBottom: '0.25rem'
-                    }}>
-                      {product.brand}
-                    </div>
+                        <div style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          marginBottom: '0.25rem'
+                        }}>
+                          <div style={{
+                            fontSize: '0.75rem',
+                            fontWeight: '600',
+                            color: 'var(--primary)',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.05em'
+                          }}>
+                            {product.brand}
+                          </div>
+                          <div style={{
+                            fontSize: '0.7rem',
+                            fontWeight: '500',
+                            color: 'var(--text-muted)',
+                            backgroundColor: 'var(--background-secondary)',
+                            padding: '0.25rem 0.5rem',
+                            borderRadius: '0.25rem',
+                            border: '1px solid var(--border-light)'
+                          }}>
+                            {product.website || 'Unknown'}
+                          </div>
+                        </div>
                     <h4 style={{
                       margin: '0',
                       fontSize: '1rem',
@@ -190,9 +207,9 @@ export default function ChatWindow({ messages, isProcessing }) {
           <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-secondary)' }}>
             Welcome to AI Shopping Agent
           </h3>
-          <p style={{ margin: '0', fontSize: '0.875rem' }}>
-            Try asking: "Search laptops under ₹60000 on Flipkart"
-          </p>
+              <p style={{ margin: '0', fontSize: '0.875rem' }}>
+                Try asking: "Search laptops on Amazon and Flipkart under ₹50000"
+              </p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

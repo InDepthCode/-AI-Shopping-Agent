@@ -102,13 +102,13 @@ function App() {
         }}>
           🤖 AI Shopping Agent
         </h1>
-        <p style={{
-          margin: '0',
-          color: 'var(--text-secondary)',
-          fontSize: '1.1rem'
-        }}>
-          Find the best deals on laptops with AI-powered search
-        </p>
+            <p style={{
+              margin: '0',
+              color: 'var(--text-secondary)',
+              fontSize: '1.1rem'
+            }}>
+              Find the best deals across multiple websites with AI-powered search
+            </p>
       </div>
 
       {/* Status Indicator */}

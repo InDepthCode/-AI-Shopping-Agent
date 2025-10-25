@@ -5,34 +5,70 @@ import requests
 from bs4 import BeautifulSoup
 from fastapi import WebSocket
 from selenium_automation import SeleniumBrowserAutomation
+from multi_website_scraper import MultiWebsiteScraper
 
 openai.api_key = os.getenv("OPENAI_API_KEY", "")
 
-async def scrape_flipkart_laptops_selenium(max_price=60000, ws: WebSocket = None):
-    """Scrape laptops from Flipkart using Selenium browser automation."""
-    browser_automation = SeleniumBrowserAutomation()
+async def handle_agent(ws: WebSocket, command: dict):
+    await ws.send_json({"status": "received_command", "message": command})
+    intent = command.get("intent")
     
-    try:
-        # Start browser
-        await browser_automation.start_browser()
+    if intent == "search_product":
+        sites = command.get("sites", ["flipkart"])
+        category = command.get("category", "general")
+        query = command.get("query", "")
         
-        # Search for laptops with price filter
-        products = await browser_automation.search_laptops_flipkart(max_price, ws)
+        await ws.send_json({"status": "navigating", "message": f"Searching across {', '.join(sites).title()} for {category}"})
+        await asyncio.sleep(1)
         
-        return products
+        # Check if OpenAI API key is available
+        if openai.api_key:
+            try:
+                resp = openai.ChatCompletion.create(
+                    model="gpt-3.5-turbo",
+                    messages=[
+                        {"role": "system", "content": "You are a helpful assistant for multi-website shopping search."},
+                        {"role": "user", "content": f"How to search for {category} on {', '.join(sites)} with query \"{query}\" and extract top results?"}
+                    ],
+                    max_tokens=100
+                )
+                steps = resp.choices[0].message.content.strip()
+                await ws.send_json({"status": "steps_from_model", "message": steps})
+            except Exception as e:
+                print(f"OpenAI API error: {e}")
+                await ws.send_json({"status": "openai_error", "message": "OpenAI API not available, proceeding with multi-website search"})
+        else:
+            await ws.send_json({"status": "no_openai_key", "message": "OpenAI API key not configured, proceeding with multi-website search"})
         
-    except Exception as e:
-        print(f"Error in Selenium scraping: {e}")
-        if ws:
-            await ws.send_json({"status": "error", "message": f"Browser automation failed: {str(e)}"})
-        return [
-            {"name": "Error loading products", "price": "N/A", "link": "#", "brand": "N/A", "rating": "N/A", "original_price": "N/A", "discount_percentage": "N/A", "reviews": "N/A"}
-        ]
-    finally:
-        # Always close browser
-        await browser_automation.close_browser()
+        await ws.send_json({"status": "scraping", "message": f"Searching across {len(sites)} websites..."})
+        await asyncio.sleep(2)
 
-# Keep the old function for backward compatibility
+        # Extract max price from query
+        max_price = 60000  # Default max price
+        if '₹' in query and any(char.isdigit() for char in query.split('₹')[1][:10]):
+            try:
+                price_str = query.split('₹')[1].split()[0]
+                if price_str.isdigit():
+                    max_price = int(price_str)
+            except:
+                pass
+
+        # Use multi-website scraper
+        scraper = MultiWebsiteScraper()
+        results = await scraper.scrape_multiple_websites(sites, query, category, max_price, ws)
+        
+        await ws.send_json({"status": "completed", "message": f"Found {len(results)} products across {len(sites)} websites", "results": results})
+    else:
+        await ws.send_json({"status": "unknown_intent", "message": "Cannot handle this command."})
+    
+    await ws.close()
+
+# Keep the old functions for backward compatibility
+async def scrape_flipkart_laptops_selenium(max_price=60000, ws: WebSocket = None):
+    """Legacy function - kept for backward compatibility"""
+    scraper = MultiWebsiteScraper()
+    return await scraper.scrape_website("flipkart", "laptops", "laptops", max_price, ws)
+
 def scrape_flipkart_laptops(max_price=60000):
     """Legacy function - kept for backward compatibility"""
     headers = {
@@ -115,7 +151,8 @@ def scrape_flipkart_laptops(max_price=60000):
                         "discount_percentage": "N/A",
                         "rating": rating,
                         "reviews": "N/A",
-                        "link": link
+                        "link": link,
+                        "website": "Flipkart"
                     })
 
             except Exception as e:
@@ -126,60 +163,5 @@ def scrape_flipkart_laptops(max_price=60000):
     except Exception as e:
         print(f"Error scraping Flipkart: {e}")
         return [
-            {"name": "Error loading products", "price": "N/A", "link": "#", "brand": "N/A", "rating": "N/A", "original_price": "N/A", "discount_percentage": "N/A", "reviews": "N/A"}
+            {"name": "Error loading products", "price": "N/A", "link": "#", "brand": "N/A", "rating": "N/A", "original_price": "N/A", "discount_percentage": "N/A", "reviews": "N/A", "website": "Flipkart"}
         ]
-
-async def handle_agent(ws: WebSocket, command: dict):
-    await ws.send_json({"status": "received_command", "message": command})
-    intent = command.get("intent")
-    if intent == "search_product":
-        await ws.send_json({"status": "navigating", "message": f"Navigating to {command['site']}"})
-        await asyncio.sleep(1)
-        await ws.send_json({"status": "using_openai", "message": "Let's ask the model for steps"})
-        
-        # Check if OpenAI API key is available
-        if openai.api_key:
-            try:
-                resp = openai.ChatCompletion.create(
-                    model="gpt-3.5-turbo",
-                    messages=[
-                        {"role": "system", "content": "You are a helpful assistant for web automation."},
-                        {"role": "user", "content": f"How to search products on {command['site']} with query \"{command['query']}\" and extract top 3 results?"}
-                    ],
-                    max_tokens=100
-                )
-                steps = resp.choices[0].message.content.strip()
-                await ws.send_json({"status": "steps_from_model", "message": steps})
-            except Exception as e:
-                print(f"OpenAI API error: {e}")
-                await ws.send_json({"status": "openai_error", "message": "OpenAI API not available, proceeding with scraping"})
-        else:
-            await ws.send_json({"status": "no_openai_key", "message": "OpenAI API key not configured, proceeding with scraping"})
-        await ws.send_json({"status": "scraping", "message": "Extracting product data from Flipkart"})
-        await asyncio.sleep(2)  # Give more time for scraping
-
-        # Real extraction from Flipkart
-        max_price = 60000  # Default max price
-        query = command.get('query', '').lower()
-        if '₹' in query and any(char.isdigit() for char in query.split('₹')[1][:10]):
-            # Try to extract price from query like "under ₹60000"
-            try:
-                price_str = query.split('₹')[1].split()[0]
-                if price_str.isdigit():
-                    max_price = int(price_str)
-            except:
-                pass
-
-        # Try Selenium first, fallback to requests if it fails
-        try:
-            results = await scrape_flipkart_laptops_selenium(max_price, ws)
-        except Exception as e:
-            print(f"Selenium failed, falling back to requests: {e}")
-            if ws:
-                await ws.send_json({"status": "fallback", "message": "Using fallback scraping method"})
-            results = scrape_flipkart_laptops(max_price)
-        
-        await ws.send_json({"status": "completed", "message": "Extraction done", "results": results})
-    else:
-        await ws.send_json({"status": "unknown_intent", "message": "Cannot handle this command."})
-    await ws.close()

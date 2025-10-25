@@ -37,7 +37,7 @@ export default function ChatInput({ onSend }) {
           value={text}
           onChange={e => setText(e.target.value)}
           onKeyPress={handleKeyPress}
-          placeholder="Ask me to find laptops... (e.g., 'Search laptops under ₹60000 on Flipkart')"
+              placeholder="Ask me to find products... (e.g., 'Search laptops on Amazon and Flipkart under ₹50000')"
           className="input"
           disabled={isLoading}
           style={{

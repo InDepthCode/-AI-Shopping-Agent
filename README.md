@@ -1,33 +1,38 @@
-# Agent Chat Application
+# Multi-Website AI Shopping Agent
 
-This is a minimal chat application with a browser agent backend that integrates OpenAI API for web automation tasks. The application consists of a FastAPI backend with WebSocket support and a React frontend built with Vite.
+A full-stack AI-powered shopping agent that can search for products across multiple e-commerce websites using natural language commands.
 
 ## Project Structure
 
 ```
 .
 ├── backend/
-│   ├── main.py           # FastAPI application with WebSocket endpoint
-│   ├── agent.py          # Agent logic with OpenAI integration
-│   ├── nlu.py            # Natural Language Understanding (rule-based parser)
-│   ├── requirements.txt  # Python dependencies
-│   └── .env              # Environment variables (contains OpenAI API key)
+│   ├── main.py                    # FastAPI application with WebSocket endpoint
+│   ├── agent.py                   # Agent logic with multi-website support
+│   ├── nlu.py                     # Natural Language Understanding (rule-based parser)
+│   ├── multi_website_scraper.py   # Multi-website scraping engine
+│   ├── selenium_automation.py     # Selenium browser automation
+│   ├── requirements.txt           # Python dependencies
+│   └── .env                       # Environment variables (contains OpenAI API key)
 └── frontend/
-    ├── package.json      # Node.js dependencies
-    ├── vite.config.ts    # Vite configuration with WebSocket proxy
+    ├── package.json               # Node.js dependencies
+    ├── vite.config.ts             # Vite configuration with WebSocket proxy
     └── src/
-        ├── App.jsx       # Main React application
-        ├── ChatWindow.jsx # Chat message display component
-        ├── ChatInput.jsx # Chat input component
-        └── ws.js         # WebSocket client utilities
+        ├── App.jsx                # Main React application
+        ├── ChatWindow.jsx         # Chat message display component
+        ├── ChatInput.jsx          # Chat input component
+        └── ws.js                  # WebSocket client utilities
 ```
 
 ## Features
 
-- **Real-time Communication**: WebSocket-based chat interface
-- **OpenAI Integration**: Leverages GPT-3.5-turbo for generating web automation steps
-- **Natural Language Processing**: Simple rule-based command parsing
-- **Mock Browser Agent**: Simulates browser automation with mock product search results
+- **Multi-Website Support**: Search across Amazon, Flipkart, Myntra, Snapdeal, Paytm Mall, Nykaa, and more
+- **Natural Language Understanding**: Parse user commands to extract intent, websites, and product categories
+- **Intelligent Web Scraping**: Extract product data from multiple websites simultaneously
+- **Real-time Communication**: WebSocket-based communication between frontend and backend
+- **Modern UI**: Clean, responsive React frontend with real-time updates and website indicators
+- **AI Integration**: OpenAI API integration for intelligent responses (optional)
+- **Category Detection**: Automatically detect product categories (laptops, phones, clothes, etc.)
 - **Modern Tech Stack**: FastAPI backend with React frontend
 
 ## Setup Instructions
@@ -81,12 +86,36 @@ The frontend will start on `http://localhost:5173` (default Vite port)
 ## Usage
 
 1. Open your browser and go to `http://localhost:5173`
-2. Type a command like: `Search laptops under ₹60000 on Flipkart`
+2. Type a command like: `Search laptops on Amazon and Flipkart under ₹50000`
 3. The application will:
-   - Parse the command using NLU
+   - Parse the command using NLU to extract websites and categories
    - Send progress updates via WebSocket
-   - Call OpenAI to generate automation steps
-   - Return mock product results
+   - Call OpenAI to generate automation steps (optional)
+   - Scrape products from multiple websites simultaneously
+   - Return combined results sorted by price
+
+## Example Commands
+
+Try these natural language commands:
+
+- **Multi-website search**: "Search laptops on Amazon and Flipkart under ₹50000"
+- **Single website**: "Find phones on Myntra"
+- **Category-specific**: "Show me fashion items on Amazon and Myntra"
+- **Price range**: "Search electronics under ₹30000 on Flipkart and Snapdeal"
+- **Beauty products**: "Find cosmetics on Nykaa"
+- **Grocery**: "Search groceries on BigBasket"
+
+## Supported Websites
+
+- **Amazon** - Electronics, books, general products
+- **Flipkart** - Electronics, fashion, home goods
+- **Myntra** - Fashion, clothing, accessories
+- **Snapdeal** - Electronics, fashion, home goods
+- **Paytm Mall** - General products
+- **Nykaa** - Beauty, cosmetics, skincare
+- **BigBasket** - Groceries, food items
+- **Swiggy** - Food delivery
+- **Zomato** - Restaurant food
 
 ## How It Works
 
