@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+openai
+python-dotenv
+selenium
+webdriver-manager
+requests
+beautifulsoup4
+lxml

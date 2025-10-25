@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>WebSocket Connection Test</h1>
+    <div id="status">Connecting...</div>
+    <div id="messages"></div>
+    <button onclick="sendTestMessage()">Send Test Message</button>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        const messagesDiv = document.getElementById('messages');
+        
+        // Test both direct connection and proxy connection
+        const wsUrl = 'ws://localhost:5173/ws'; // Using Vite proxy
+        const ws = new WebSocket(wsUrl);
+        
+        ws.onopen = function() {
+            statusDiv.innerHTML = '✅ Connected to WebSocket';
+            statusDiv.style.color = 'green';
+        };
+        
+        ws.onmessage = function(event) {
+            const message = document.createElement('div');
+            message.innerHTML = `<strong>Received:</strong> ${event.data}`;
+            messagesDiv.appendChild(message);
+        };
+        
+        ws.onerror = function(error) {
+            statusDiv.innerHTML = '❌ WebSocket Error: ' + error;
+            statusDiv.style.color = 'red';
+        };
+        
+        ws.onclose = function(event) {
+            statusDiv.innerHTML = `🔌 WebSocket Closed: ${event.code} - ${event.reason}`;
+            statusDiv.style.color = 'orange';
+        };
+        
+        function sendTestMessage() {
+            if (ws.readyState === WebSocket.OPEN) {
+                const testMessage = JSON.stringify({ text: "Search laptops under ₹60000 on Flipkart" });
+                ws.send(testMessage);
+                const message = document.createElement('div');
+                message.innerHTML = `<strong>Sent:</strong> ${testMessage}`;
+                messagesDiv.appendChild(message);
+            } else {
+                alert('WebSocket not connected');
+            }
+        }
+    </script>
+</body>
+</html>
